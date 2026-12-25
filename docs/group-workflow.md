@@ -9,7 +9,7 @@
 
 | 仓库 / 模块 | 许可 | 职责定位 |
 |---|---|---|
-| [`qwe4559999/scifig-chemistry-charts`](https://github.com/qwe4559999/scifig-chemistry-charts) (`v2.2.0`) | MIT | **核心科研出图与工作台**：声明式 Matplotlib 引擎、9 类化学图型 SOP、`editing.py` 命中编辑、`powder.py` 统一倍率 XRD 堆叠、`qa.py` 严格版面质检、白底模块化交互前端与插件路由器 `desktop.py` |
+| [`qwe4559999/scifig-chemistry-charts`](https://github.com/qwe4559999/scifig-chemistry-charts) (`v2.3.0`) | MIT | **核心科研出图、工作台与零依赖 MCP**：声明式 Matplotlib 引擎、9 类化学图型 SOP、`editing.py`、`powder.py`、`qa.py`、白底前端、`desktop.py` 及 stdio MCP 服务 `scifig-mcp`（9 工具 + `.mcp.json` + `scifig agent-setup`） |
 | `scifig-chemistry-charts/addons/` *(可选内置插件)* | MIT / Apache-2.0（见 `THIRD_PARTY_NOTICES.md`） | 三个按需装配模块：`zeolite-cages`（零依赖 JS/Python SOD 拓扑）、`chem-editor`（Ketcher 3.21 + `cdxml.js`）、`diffax-runner`（薄封装层，不含上游受版权保护源码） |
 | [`qwe4559999/lab-paper-reproduction`](https://github.com/qwe4559999/lab-paper-reproduction) | MIT | **组内工作流与 AI Skill 枢纽**：总控 `SKILL.md`、本 SOP、只读盘点与版式指纹脚本、一键启动器 `lab_launcher.py`、通用 Blender CIF 模板 `templates/blender-cif/` |
 | [`qwe4559999/scopus-mcp`](https://github.com/qwe4559999/scopus-mcp) *(可选)* | MIT | Elsevier Scopus 文献检索、摘要与作者画像 MCP，供 Agent 核对参考文献 |
@@ -68,7 +68,7 @@ python -m playwright install chromium
 | **流 B（结构式）** / **流 E（SOD 笼孔）** | **Node.js 20+ LTS** | `zeolite-cages` 零外部依赖，启动器自动执行 `node build.cjs`；`chem-editor` 首次加 `--build-chem`（或手动 `npm ci --legacy-peer-deps && npm run build`） |
 | **流 C（DIFFaX 模拟）** | **`gfortran 13+`** + **自备上游 DIFFaX 1.812** | 按上游版权要求自行获取 `DIFFaX.f`、`DIFFaX.inc`、`DIFFaX.par`、`data.sfc` 放入 `addons/diffax-runner/source/`（绝不从公开 GitHub 分发） |
 | **流 D（Blender 3D 出图）** | **Blender 4.2+ / 5.x**（OPTIX GPU 或 CPU） | 未加入系统 `PATH` 时设置环境变量 `BLENDER_BIN=/path/to/blender` |
-| **AI Skill 安装** | Claude / Codex / DSH 等 Agent | 将 `lab-paper-reproduction` 与 `scifig-chemistry-charts` 复制至 `~/.claude/skills/` 或 `~/.dsh/skills/` |
+| **AI Agent / MCP 接入（可选）** | Antigravity / Claude Code / Codex / Cursor / Gemini CLI | ① 一句话让 Agent 安装 `scifig-chemistry-charts` 并注册 `scifig-mcp`；② 一行命令 `pip install git+https://github.com/qwe4559999/scifig-chemistry-charts.git && scifig agent-setup`（Claude Code：`claude mcp add scifig -- scifig-mcp`）；③ 零依赖 `.mcp.json` 已内置仓库根目录，暴露 9 个轻量 MCP 工具（`scifig_doctor`、`scifig_list_templates`、`scifig_probe_data`、`scifig_blind_plot`、`scifig_render_spec`、`scifig_qa_check`、`scifig_micro_edit`、`scifig_analyze_cages`、`scifig_diffax_status`）。不用 Agent 也可直接独立运行启动器或 CLI。 |
 
 ---
 
@@ -105,6 +105,8 @@ python -m playwright install chromium
   ```powershell
   # 首次构建并启动结构式标签页
   python scripts/lab_launcher.py --build-chem --start structure
+  # 无头 CDXML 箭头引用与 SupersededBy 审计（纯 Node 零依赖）
+  node addons/chem-editor/cdxml-audit.mjs sample.cdxml --json
   ```
   编辑原子/键/反应式后，同步保存 `.ket`（可继续编辑底稿）、`.cdxml`（ChemDraw 交换文件）和 `.svg`（论文矢量图）。
 - **科学红线**：
@@ -161,6 +163,8 @@ python -m playwright install chromium
   cd addons/zeolite-cages
   # 1. 运行全量算法不变性回归测试（多截断、原点平移、扩胞、异常输入拒绝）
   node check.cjs
+  # 无头 JSON 结构分析（供脚本与 MCP 工具调用）
+  node analyze.cjs test-sod.vasp --period abc --json
 
   # 2. 生成离线交互查看器（默认使用公开 test-sod.vasp；分析私有结构时通过 --input 指定外部路径）
   node build.cjs

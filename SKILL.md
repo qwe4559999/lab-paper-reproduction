@@ -1,6 +1,6 @@
 ---
 name: lab-paper-reproduction
-description: 从论文参考图、图—数据对应表或原始数据，复现/生成可验收的科研图，并串联课题组端到端可复现工作流（SciFigStudio v2.2.0、化学结构式、DIFFaX、Blender CIF 三维刚体与分子筛笼孔拓扑）；先建立 case profile，核对数据身份、版本、列映射、统计和原稿风格，输出图、对照、provenance 与未决问题。适用于课题组不同论文，不绑定任何单一案例。
+description: 从论文参考图、图—数据对应表或原始数据，复现/生成可验收的科研图，并串联课题组端到端可复现工作流（SciFigStudio v2.3.0 / 零依赖 MCP scifig-mcp、化学结构式、DIFFaX、Blender CIF 三维刚体与分子筛笼孔拓扑）；先建立 case profile，核对数据身份、版本、列映射、统计和原稿风格，输出图、对照、provenance 与未决问题。适用于课题组不同论文，不绑定任何单一案例。
 ---
 
 # 论文图复现与课题组可复现科研工作流
@@ -17,7 +17,9 @@ description: 从论文参考图、图—数据对应表或原始数据，复现/
 
 | 组件 | 作用 | 推荐入口 |
 |---|---|---|
-| **`scifig-chemistry-charts` (`v2.2.0`)** | 声明式 Matplotlib 科研出图引擎、白底交互工作台、`editing.py` 命中编辑、`powder.py` 统一倍率 XRD 堆叠、严格 `qa.py` 与可选 `addons/` | `python scripts/lab_launcher.py --check` / `启动组内科研工作台.cmd --data-dir <外部数据目录>` |
+| **`scifig-chemistry-charts` (`v2.3.0`)** | 声明式出图引擎、白底交互工作台、**零依赖 `scifig-mcp`（9 工具）**、`editing.py`、`powder.py`、严格 `qa.py` 与可选 `addons/` | `scifig agent-setup` / `claude mcp add scifig -- scifig-mcp` / `启动组内科研工作台.cmd --data-dir <外部数据目录>` |
+
+> **3 种接入方式速查**：① 一句话让 Agent 安装 `scifig-chemistry-charts` 并注册 `scifig-mcp` + `SKILL.md`；② 一行命令 `pip install git+https://github.com/qwe4559999/scifig-chemistry-charts.git && scifig agent-setup`（内置 `.mcp.json` 与 `scifig blind` / `scifig workbench --start` / `scifig mcp` / `analyze.cjs` / `cdxml-audit.mjs`）；③ 完全独立使用（`启动组内科研工作台.cmd` 或 `python scripts/lab_launcher.py`）。
 | **`docs/group-workflow.md`** | 统一 Python 3.12 环境配置、流 A–E 科学红线、6 条交付溯源硬规则与推送前防泄漏门禁 | 开始新课题或跨模块任务前先阅读 |
 | **`templates/blender-cif/`** | 参数化 Blender Cycles 正交软箱渲染库（`studio.py`）与 SVD 刚体复验审计（`verify_blend.py`） | 流 D 晶体三维出图直接复用 |
 | **`scopus-mcp`** *(可选伴生)* | Elsevier Scopus 文献检索、摘要与作者画像 MCP | 需文献核对与引文溯源时按需启用 |
@@ -48,7 +50,7 @@ python scripts/inventory_inputs.py <input_dir> --out inventory.json
 
 ## 3. 复画或新图
 
-- **优先使用声明式引擎**：常规二维科研图（光谱、XRD 堆叠、动力学、热图、柱状图、多面板拼图）优先通过 `scifig-chemistry-charts v2.2.0` 的 `spec.json` + `scifig render` / `scifig qa` / `scifig-workbench` 生成，确保一键复现与自动 provenance 记录。
+- **优先使用声明式引擎**：常规二维科研图（光谱、XRD 堆叠、动力学、热图、柱状图、多面板拼图）优先通过 `scifig-chemistry-charts v2.3.0` 的 `spec.json` + `scifig render` / `scifig qa` / `scifig-workbench`（或 MCP 工具 `scifig_blind_plot` / `scifig_render_spec` / `scifig_qa_check`）生成，确保一键复现与自动 provenance 记录。
 - **复现模式**：从目标图提取风格 profile（字体/字重、四边框、轴方向/断轴、面板顺序、配色、图例、填充），不要预设 Arial 8 pt、去上右框。
 - **新图模式（没有原图，从 0 生成）**：先确定图要回答的问题和读者，再选图型；风格服从目标期刊/课题组模板，不照搬别的论文。
   - **顺序是"先定画布 → 再算字号 → 再写代码"**，默认值见 [references/style-profile-template.md](references/style-profile-template.md)。字号偏小是最常见的返工原因：画布画到 10–12 in，却还用 11–16 pt。

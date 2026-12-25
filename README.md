@@ -25,7 +25,7 @@
 
 | 组件 | 定位 | 入口 / 用法 |
 |---|---|---|
-| **[`qwe4559999/scifig-chemistry-charts`](https://github.com/qwe4559999/scifig-chemistry-charts) (`v2.2.0`)** | 声明式科研绘图核心引擎 + 白底交互式 GUI 工作台（`editing.py`、`powder.py`、`qa.py` 与可选 `addons/` 插件） | `scripts/lab_launcher.py` 一键自动拉取与启动，或 `pip install -e . && scifig-workbench` |
+| **[`qwe4559999/scifig-chemistry-charts`](https://github.com/qwe4559999/scifig-chemistry-charts) (`v2.3.0`)** | 声明式科研绘图核心引擎 + 白底交互式 GUI 工作台 + **零依赖 stdio MCP 服务（`scifig-mcp`）** 与可选 `addons/` 插件 | 见下方“3 种超轻量接入方式”，或 `scripts/lab_launcher.py` 一键启动 |
 | **本仓库 (`lab-paper-reproduction`)** | 组内总控 AI Skill、可复现 SOP（流 A–E）、一键启动器与通用 Blender CIF 模板 | `SKILL.md`、`docs/group-workflow.md`、`templates/blender-cif/` |
 | **[`qwe4559999/scopus-mcp`](https://github.com/qwe4559999/scopus-mcp)** *(可选)* | Elsevier Scopus 文献检索、摘要与作者画像 MCP | 供 AI Agent 辅助文献核对与引文溯源 |
 
@@ -37,11 +37,31 @@
 | 关键动作 | 提风格 profile → 复画 → 两列对照 | 定画布 → 算字号 → 出图 → 自检比例 |
 | 验收 | 与原图 Δ ≤ 0.3 个百分点，或逐项人工确认 | 刻度 3.0-3.5% 图高、轴标题 5.7-6.2% 图高 |
 
-## 快速开始
+## 快速开始（3 种超轻量用法）
 
-### 方式 1：一键启动组内科研工作台（推荐给课题组全体成员）
+### 方式一：一句话 Prompt 接入任意 Agent（Antigravity / Claude Code / Codex / Cursor / Gemini CLI）
 
-纯 Python 3.9+ 标准库实现，自动查找或克隆 `scifig-chemistry-charts`、创建 Python 3.12 `.venv`、发现可选插件并安全挂载外部本地数据目录：
+```text
+请安装 https://github.com/qwe4559999/scifig-chemistry-charts（pip install -e .），注册零依赖 MCP 服务 scifig-mcp 并加载 SKILL.md，完成后运行 scifig doctor 验证。
+```
+
+### 方式二：一行命令接入零依赖 MCP（无需 fastmcp/pydantic）
+
+```bash
+pip install git+https://github.com/qwe4559999/scifig-chemistry-charts.git && scifig agent-setup
+
+# Claude Code 一行注册：
+claude mcp add scifig -- scifig-mcp
+
+# 通用 .mcp.json（已内置于 scifig-chemistry-charts 根目录）：
+# {"mcpServers": {"scifig": {"command": "scifig-mcp", "args": []}}}
+```
+
+内置 **9 个轻量 MCP 工具**（`scifig_doctor`、`scifig_list_templates`、`scifig_probe_data`、`scifig_blind_plot`、`scifig_render_spec`、`scifig_qa_check`、`scifig_micro_edit`、`scifig_analyze_cages`、`scifig_diffax_status`），以及补齐的无头 CLI（`scifig blind`、`scifig workbench --start`、`scifig mcp`、`scifig agent-setup`、`node addons/zeolite-cages/analyze.cjs`、`node addons/chem-editor/cdxml-audit.mjs`）。
+
+### 方式三：完全独立使用（不依赖任何 Agent）
+
+纯 Python 3.9+ 标准库一键启动，自动查找或克隆 `scifig-chemistry-charts`、创建 Python 3.12 `.venv`、发现可选插件并安全挂载外部本地数据目录：
 
 ```powershell
 # Windows：双击 启动组内科研工作台.cmd，或在终端运行：
@@ -56,7 +76,9 @@ python3 scripts/lab_launcher.py --check
 python3 scripts/lab_launcher.py --data-dir ~/MyLabData
 ```
 
-### 方式 2：安装 AI Skill
+也可直接运行 `scifig workbench` 或 `scifig blind`。
+
+### 安装本仓库总控 AI Skill
 
 ```bash
 git clone https://github.com/qwe4559999/lab-paper-reproduction.git
@@ -69,7 +91,7 @@ cp -r lab-paper-reproduction ~/.dsh/skills/lab-paper-reproduction     # 或 ~/.c
 
 1. 复制 `references/case-profile-template.md` → `references/<case>.md`，填样品别名、图-数据-列、单位、待核问题。
 2. `python scripts/inventory_inputs.py <数据目录> --out inventory.json` —— 只读盘点文件 / 表头 / SHA。
-3. 复现模式：从原图量风格；新图模式：按 `style-profile-template.md` 定画布与字号，并用 `scifig-chemistry-charts v2.2.0` 出图与质检。
+3. 复现模式：从原图量风格；新图模式：按 `style-profile-template.md` 定画布与字号，并用 `scifig-chemistry-charts v2.3.0` 出图与质检。
 4. 出图后用 `python scripts/style_fingerprint.py out.png [--ref 原图.png]` 自检版式比例。
 5. 按 `references/figure-qa-checklist.md` 与 `docs/group-workflow.md` 逐项验收，交 PNG/SVG/PDF + provenance + 未决问题。
 
